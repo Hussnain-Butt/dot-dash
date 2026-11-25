@@ -9,18 +9,18 @@ DOM, no UI framework, no `localStorage`, no network) per `structure.md`.
 
 ## 1. Project setup — Vite, TypeScript, Vitest, fast-check
 
-- [ ] Initialize the Vite + TypeScript project in the workspace root: `package.json`,
+- [x] Initialize the Vite + TypeScript project in the workspace root: `package.json`,
   `index.html`, `tsconfig.json`, `vite.config.ts`, and a minimal `src/main.ts`
   placeholder so `vite build` runs.
-- [ ] Add dev dependencies: `vitest`, `fast-check`, and `jsdom`; configure Vitest so
+- [x] Add dev dependencies: `vitest`, `fast-check`, and `jsdom`; configure Vitest so
   `tests/morse/**` runs in the default node environment (no DOM) and `tests/ui/**`
   runs in the jsdom environment.
-- [ ] Create the directory skeleton per `structure.md`: `src/morse/`, `src/ui/`,
+- [x] Create the directory skeleton per `structure.md`: `src/morse/`, `src/ui/`,
   `tests/morse/`, `tests/ui/`.
-- [ ] Add an `npm run build` script (`vite build`) and an `npm test` script
+- [x] Add an `npm run build` script (`tsc && vite build`) and an `npm test` script
   (`vitest --run`); add a placeholder `tests/morse/smoke.test.ts` asserting the
   toolchain works.
-- [ ] Verify `npm run build` and `npm test` both pass from a clean checkout.
+- [x] Verify `npm run build` and `npm test` both pass from a clean checkout.
 
 Requirements covered: NFR (Tech conformance — TypeScript/Vite/Vitest/fast-check,
 file naming, tests mirroring `src/` paths), `structure.md` purity and layout, Req 7.1
