@@ -11,11 +11,12 @@ import type { ProfileStore } from '../storage/profile-store';
 import { PHRASES, expandKeyword } from '../words/phrases';
 
 /**
- * Symbol represents a dot or dash in the register tape
+ * Committed letter with its symbols
  */
-interface TapeSymbol {
-  type: 'dot' | 'dash';
-  letterId: number; // Groups symbols by letter
+interface CommittedLetter {
+  symbols: Array<'dot' | 'dash'>;
+  letter: string;
+  letterId: number;
 }
 
 /**
@@ -257,9 +258,9 @@ export function renderApp(
   container.appendChild(main);
   
   // State
-  let tapeSymbols: TapeSymbol[] = [];
+  let committedLetters: CommittedLetter[] = [];
   let currentLetterId = 0;
-  let currentLetterSymbols: TapeSymbol[] = [];
+  let currentLetterSymbols: Array<'dot' | 'dash'> = [];
   let isPressed = false;
   let tickTimerId: number | null = null;
   let showLargeOverlay: HTMLElement | null = null;
@@ -271,65 +272,56 @@ export function renderApp(
   function updateTape(): void {
     registerTape.innerHTML = '';
     
-    // Keep last 40 symbols
-    const displaySymbols = tapeSymbols.slice(-40);
-    
-    // Group by letter
-    const letterGroups = new Map<number, TapeSymbol[]>();
-    displaySymbols.forEach(symbol => {
-      if (!letterGroups.has(symbol.letterId)) {
-        letterGroups.set(symbol.letterId, []);
-      }
-      letterGroups.get(symbol.letterId)!.push(symbol);
-    });
-    
-    // Render each letter group
-    const sortedLetterIds = Array.from(letterGroups.keys()).sort((a, b) => a - b);
-    sortedLetterIds.forEach((letterId, index) => {
-      const symbols = letterGroups.get(letterId)!;
+    // Render committed letters
+    committedLetters.forEach((committedLetter) => {
       const letterGroup = doc.createElement('span');
       letterGroup.className = 'letter-group';
       
-      symbols.forEach(symbol => {
+      // Container for marks (horizontal row)
+      const marksRow = doc.createElement('span');
+      marksRow.className = 'marks-row';
+      
+      committedLetter.symbols.forEach(symbolType => {
         const span = doc.createElement('span');
-        span.className = symbol.type === 'dot' ? 'morse-dot' : 'morse-dash';
-        span.textContent = symbol.type === 'dot' ? '•' : '–';
-        letterGroup.appendChild(span);
+        span.className = symbolType === 'dot' ? 'morse-dot' : 'morse-dash';
+        span.textContent = symbolType === 'dot' ? '•' : '–';
+        marksRow.appendChild(span);
       });
       
-      // Add letter marker below if this is a committed letter (not the last group)
-      if (index < sortedLetterIds.length - 1) {
-        const letterText = getLetterFromTapeGroup(letterId);
-        if (letterText) {
-          const letterMarker = doc.createElement('span');
-          letterMarker.className = 'letter-marker';
-          letterMarker.textContent = letterText;
-          letterGroup.appendChild(letterMarker);
-        }
-      }
+      letterGroup.appendChild(marksRow);
+      
+      // Letter marker below
+      const letterMarker = doc.createElement('span');
+      letterMarker.className = 'letter-marker';
+      letterMarker.textContent = committedLetter.letter;
+      letterGroup.appendChild(letterMarker);
       
       registerTape.appendChild(letterGroup);
-      
-      // Add space between letter groups
-      if (index < sortedLetterIds.length - 1) {
-        const space = doc.createElement('span');
-        space.className = 'letter-space';
-        space.textContent = '\u00A0';
-        registerTape.appendChild(space);
-      }
     });
+    
+    // Add group in progress (if any)
+    if (currentLetterSymbols.length > 0) {
+      const letterGroup = doc.createElement('span');
+      letterGroup.className = 'letter-group';
+      
+      const marksRow = doc.createElement('span');
+      marksRow.className = 'marks-row';
+      
+      currentLetterSymbols.forEach(symbolType => {
+        const span = doc.createElement('span');
+        span.className = symbolType === 'dot' ? 'morse-dot' : 'morse-dash';
+        span.textContent = symbolType === 'dot' ? '•' : '–';
+        marksRow.appendChild(span);
+      });
+      
+      letterGroup.appendChild(marksRow);
+      registerTape.appendChild(letterGroup);
+    }
     
     // Show faint line if empty
     if (registerTape.children.length === 0) {
       registerTape.textContent = '\u00A0';
     }
-  }
-  
-  function getLetterFromTapeGroup(_letterId: number): string {
-    // Get the text at the time this letter was committed
-    // This is a simplification; we just return empty for now
-    // In practice, we'd need to track committed text separately
-    return '';
   }
   
   function updateMessageDisplay(): void {
@@ -388,13 +380,16 @@ export function renderApp(
     
     for (const event of events) {
       if (event.symbol === 'dot') {
-        currentLetterSymbols.push({ type: 'dot', letterId: currentLetterId });
-        tapeSymbols.push({ type: 'dot', letterId: currentLetterId });
+        currentLetterSymbols.push('dot');
       } else if (event.symbol === 'dash') {
-        currentLetterSymbols.push({ type: 'dash', letterId: currentLetterId });
-        tapeSymbols.push({ type: 'dash', letterId: currentLetterId });
+        currentLetterSymbols.push('dash');
       } else if (event.letter) {
-        // Letter committed: advance to next letter
+        // Letter committed: save the letter
+        committedLetters.push({
+          symbols: [...currentLetterSymbols],
+          letter: event.letter,
+          letterId: currentLetterId,
+        });
         currentLetterId++;
         currentLetterSymbols = [];
         letterCommitted = true;
@@ -402,11 +397,9 @@ export function renderApp(
         // Space committed
         updateMessageDisplay();
       } else if (event.erase_symbol || event.erase_letter || event.erase_word) {
-        // Erase: clear current symbols and update
+        // Erase: clear current symbols and committed letters
         currentLetterSymbols = [];
-        // For simplicity, we'll just clear everything and rebuild from decoder text
-        // A more sophisticated implementation would track symbol history
-        tapeSymbols = [];
+        committedLetters = [];
         currentLetterId = 0;
       } else if (event.speak) {
         // Speak prosign: speak the text, clear in-progress symbols
@@ -450,7 +443,7 @@ export function renderApp(
     while (decoder.getText().length > 0) {
       decoder.undoSymbol();
     }
-    tapeSymbols = [];
+    committedLetters = [];
     currentLetterSymbols = [];
     currentLetterId = 0;
     updateTape();
@@ -570,7 +563,7 @@ export function renderApp(
       e.preventDefault();
       decoder.undoSymbol();
       currentLetterSymbols = [];
-      tapeSymbols = [];
+      committedLetters = [];
       currentLetterId = 0;
       updateTape();
       updateMessageDisplay();
@@ -611,7 +604,7 @@ export function renderApp(
   undoButton.addEventListener('click', () => {
     decoder.undoSymbol();
     currentLetterSymbols = [];
-    tapeSymbols = [];
+    committedLetters = [];
     currentLetterId = 0;
     updateTape();
     updateMessageDisplay();

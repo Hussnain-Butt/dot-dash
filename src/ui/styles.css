@@ -16,6 +16,7 @@
   --brass: #C9A24A;
   --brass-deep: #8A6A24;
   --verdigris: #5FA08C;
+  --verdigris-dark: #2E6B58;
   --parchment: #F3E9D6;
 }
 
@@ -153,6 +154,14 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
+  margin-right: 0.5rem;
+}
+
+.marks-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 }
 
 .morse-dot {
@@ -247,7 +256,7 @@ body {
 }
 
 .speaking-status {
-  color: var(--verdigris);
+  color: var(--verdigris-dark);
   font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   font-size: 16px;
   font-weight: bold;
@@ -358,12 +367,14 @@ body {
 .contact-lamp {
   width: 24px;
   height: 24px;
+  min-width: 16px;
+  min-height: 16px;
   background-color: var(--walnut);
   border: 2px solid var(--brass-deep);
   border-radius: 50%;
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 12px;
+  right: 12px;
   transition: background-color 0.1s ease, box-shadow 0.1s ease;
 }
 
@@ -540,6 +551,11 @@ body {
   align-items: center;
   gap: 2px;
   flex-wrap: wrap;
+}
+
+.phrase-morse .morse-dot,
+.phrase-morse .morse-dash {
+  background-color: var(--brass);
 }
 
 .phrase-morse .morse-space {

@@ -21,7 +21,8 @@ The 1844 Morse register, which embossed dots and dashes on a paper strip, brough
 | `--ink` | Ink | `#1E2A3A` | Marks and text on paper |
 | `--brass` | Brass | `#C9A24A` | Key and primary button |
 | `--brass-deep` | Brass deep | `#8A6A24` | Borders and pressed brass |
-| `--verdigris` | Verdigris | `#5FA08C` | Active and speaking state |
+| `--verdigris` | Verdigris | `#5FA08C` | Active and speaking state (panel border, lamp) |
+| `--verdigris-dark` | Verdigris dark | `#2E6B58` | Text on paper (4.5:1 on #EFE6D2) |
 | `--parchment` | Parchment | `#F3E9D6` | Text on walnut |
 
 Every text-background pair must maintain at least 4.5:1 contrast ratio.
