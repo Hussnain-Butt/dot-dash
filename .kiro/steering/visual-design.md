@@ -38,7 +38,7 @@ System fonts only:
 
 ## Layout
 
-- Max width: 1100px, left aligned
+- Max width: 1100px, centred horizontally with auto side margins
 - Responsive: two-column on wide screens, stacked on narrow screens
 
 ### Header
@@ -64,7 +64,7 @@ A paper strip with:
 - Each dash: rounded ink bar
 - Drawn with `<span>` elements
 - Newest at the right, older marks scroll off to the left
-- Each committed letter printed in typewriter face under its group of marks
+- Each committed letter printed in typewriter face (18px or larger) under its group of marks, centred under the group
 - Group in progress at the right edge
 - Keep the last 40 symbols
 - `aria-hidden="true"` (message panel is the aria-live region)
@@ -91,10 +91,11 @@ Large brass plate on walnut plinth with:
 
 - Label: "Press and hold"
 - Sub-label: "Space bar or tap"
+- Verdigris contact lamp on plinth (12px inset from top-left corner)
 - While pressed:
   - Plate moves down 4px
   - Shadow shrinks
-  - Verdigris contact lamp lights
+  - Contact lamp lights
   - Label reads "Sending"
 - With `prefers-reduced-motion`: keep lamp and label, drop movement
 - Never rely on color alone for state
@@ -113,6 +114,8 @@ Six quick phrases styled like a telegraph code book:
 - Morse marks drawn with same dot/dash shapes as tape
 - Sentence in serif face
 - Rows separated by thin brass-deep rules
+- Three-column grid on wide screens (900px+): keyword (120px), marks (200px), sentence (flex)
+- Single-column stack on narrow screens (below 900px)
 - Activating a row speaks its sentence
 
 ### Footer
