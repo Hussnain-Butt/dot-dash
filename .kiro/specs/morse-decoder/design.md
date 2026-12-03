@@ -97,6 +97,7 @@ explicit timestamps.
 type Symbol = 'dot' | 'dash';
 const UNKNOWN_PLACEHOLDER = '\u25A1'; // □, never spoken, undoable (Req 5.4–5.6)
 const ERASE_PROSIGN = '........';      // eight dots → control, not a printed char (Req 8.1)
+const SPEAK_PROSIGN = '.-.-';          // dot-dash-dot-dash → control, triggers speak, adds no text (Req 5.8)
 ```
 
 ### The learned profile (serializable; see §7)
@@ -146,6 +147,7 @@ type DecoderEvent =
   | { type: 'symbol'; symbol: Symbol }   // dot/dash added to the current letter
   | { type: 'letter'; char: string }     // a letter committed (char may be □)
   | { type: 'space' }                    // word boundary inserted
+  | { type: 'speak' }                    // speak prosign committed (Req 5.8); adds no text
   | { type: 'erase_symbol' }             // last dot/dash removed from partial letter
   | { type: 'erase_letter' }             // last committed letter removed
   | { type: 'erase_word' }               // letters back to/including last space removed
@@ -187,9 +189,10 @@ tick(ts)    ──► if pressed or lastReleaseTs == null or currentLetter is em
 
 commitCurrentLetter():
                 seq = currentLetter as dot/dash string
-                ├─ seq === '........'  ─► ERASE_PROSIGN: apply undo (§6); emit {erase_letter} or {erase_word}; no char
-                ├─ table has seq      ─► char = table[seq]; append to text; emit {letter, char}
-                └─ else               ─► char = '□'; append to text; emit {letter, char:'□'} (non-spoken, undoable)
+                ├─ seq === '........'  ─► ERASE_PROSIGN: apply undo (§6); emit {erase_letter} or {erase_word}; no char; reset consecutiveErase
+                ├─ seq === '.-.-'      ─► SPEAK_PROSIGN: control, trigger speak event; emit {speak}; add no text; reset consecutiveErase
+                ├─ table has seq      ─► char = table[seq]; append to text; emit {letter, char}; reset consecutiveErase
+                └─ else               ─► char = '□'; append to text; emit {letter, char:'□'} (non-spoken, undoable); reset consecutiveErase
                 currentLetter = []
 ```
 
@@ -449,9 +452,12 @@ Unknown sequences decode to `□` (U+25A1), never to `?` (Req 5.4, 5.7). The eig
 | Name | Code | Effect |
 |------|------|--------|
 | `ERASE_PROSIGN` | `........` (eight dots) | Control: undo (see §6); prints nothing; never spoken. |
+| `SPEAK_PROSIGN` | `.-.-` (dot-dash-dot-dash) | Control: trigger speak event (Req 5.8); prints nothing; adds no text. |
 
 `........` is unambiguous: it is longer than `H` (`....`, 4 dots) and `5`
-(`.....`, 5 dots), so it never collides with a printable character.
+(`.....`, 5 dots), so it never collides with a printable character. `.-.-` is Morse
+for `A` dotted twice, also unambiguous since any printable sequence is a contiguous
+run of dots and dashes with no internal punctuation.
 
 ## 6. Undo (Req 8)
 

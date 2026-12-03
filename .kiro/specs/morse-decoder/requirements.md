@@ -92,6 +92,7 @@ Acceptance criteria:
 5.5 THE decoder SHALL mark the placeholder so it is never spoken by the speech layer.
 5.6 THE decoder SHALL allow the placeholder to be undone like any other character.
 5.7 THE decoder SHALL never use a question mark as the placeholder for an unknown sequence.
+5.8 WHEN the decoder commits the speak control prosign (`.-.-`), THE decoder SHALL emit a speak event (triggering the speech layer), add no text, reset the consecutive-erase flag, and add no symbol to the output.
 
 ### 6. Adaptive timing engine
 As a user whose timing drifts with fatigue, I want the decoder to learn my own dot, dash, and pause thresholds and keep adjusting, so it keeps reading me correctly over time.
