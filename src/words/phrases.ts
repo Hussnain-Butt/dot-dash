@@ -4,45 +4,58 @@
  * Requirements: Req 4 (phrase board).
  */
 
+import { encodeChar } from '../morse/morse-table';
+
 export interface Phrase {
   keyword: string;    // e.g., "WATER"
-  morse: string;      // e.g., ".-- .- - . -."
+  morse: string;      // e.g., ".-- .- - . .-."
   fullText: string;   // e.g., "I need water"
+}
+
+/**
+ * Encode a keyword to its Morse representation (letters joined by single spaces).
+ * 
+ * @param keyword - The keyword to encode (e.g., "WATER")
+ * @returns The Morse code string (e.g., ".-- .- - . .-.")
+ */
+function encodeKeyword(keyword: string): string {
+  return keyword.split('').map(char => encodeChar(char)).join(' ');
 }
 
 /**
  * Six fixed quick phrases for urgent communication.
  * These are pre-set phrases that can be quickly inserted into the message.
+ * Morse codes are derived from keywords using the Morse table.
  */
 export const PHRASES: Phrase[] = [
   {
     keyword: 'WATER',
-    morse: '.-- .- - . -.',  // W A T E R
+    morse: encodeKeyword('WATER'),
     fullText: 'I need water',
   },
   {
     keyword: 'PAIN',
-    morse: '.--. .- .. -.',  // P A I N
+    morse: encodeKeyword('PAIN'),
     fullText: 'I am in pain',
   },
   {
     keyword: 'HELP',
-    morse: '.... . .-.. .--.',  // H E L P
+    morse: encodeKeyword('HELP'),
     fullText: 'Please call someone',
   },
   {
     keyword: 'YES',
-    morse: '-.-- ...',  // Y E S
+    morse: encodeKeyword('YES'),
     fullText: 'Yes',
   },
   {
     keyword: 'NO',
-    morse: '-. ---',  // N O
+    morse: encodeKeyword('NO'),
     fullText: 'No',
   },
   {
     keyword: 'THANKS',
-    morse: '- .... .- -. -.- ...',  // T H A N K S
+    morse: encodeKeyword('THANKS'),
     fullText: 'Thank you',
   },
 ];

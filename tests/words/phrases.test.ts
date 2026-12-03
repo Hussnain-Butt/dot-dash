@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { PHRASES, expandKeyword } from '../../src/words/phrases';
+import { encodeChar } from '../../src/morse/morse-table';
 
 describe('phrases', () => {
   describe('PHRASES array', () => {
@@ -19,7 +20,7 @@ describe('phrases', () => {
       const water = PHRASES.find(p => p.keyword === 'WATER');
       expect(water).toBeDefined();
       expect(water?.fullText).toBe('I need water');
-      expect(water?.morse).toBe('.-- .- - . -.'); // W A T E R in Morse
+      expect(water?.morse).toBe('.-- .- - . .-.'); // W A T E R in Morse
     });
 
     it('contains PAIN phrase', () => {
@@ -56,6 +57,24 @@ describe('phrases', () => {
       for (const phrase of PHRASES) {
         expect(phrase.morse).toMatch(/^[.\- ]+$/);
       }
+    });
+
+    it('every phrase code matches its keyword encoded from the Morse table', () => {
+      for (const phrase of PHRASES) {
+        const keyword = phrase.keyword;
+        const encoded = keyword.split('').map(char => encodeChar(char)).join(' ');
+        expect(phrase.morse).toBe(encoded);
+      }
+    });
+
+    it('WATER encodes to .-- .- - . .-.', () => {
+      const water = PHRASES.find(p => p.keyword === 'WATER');
+      expect(water?.morse).toBe('.-- .- - . .-.');
+    });
+
+    it('YES encodes to -.-- . ...', () => {
+      const yes = PHRASES.find(p => p.keyword === 'YES');
+      expect(yes?.morse).toBe('-.-- . ...');
     });
   });
 

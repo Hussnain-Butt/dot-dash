@@ -275,6 +275,54 @@ describe('App integration', () => {
     expect(document.activeElement).toBe(keyButton);
   });
 
+  it('removes the Escape listener when closing Show large', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    // Open and close Show large
+    const showLargeButton = document.querySelector('[aria-label="Show large text"]') as HTMLButtonElement;
+    showLargeButton.click();
+    
+    const closeButton = document.querySelector('.show-large-close') as HTMLButtonElement;
+    closeButton.click();
+    
+    // The overlay should be removed
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    
+    // Open Show large again
+    showLargeButton.click();
+    
+    const overlay = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(overlay).not.toBeNull();
+    
+    // Press Escape once
+    const event = new (dom.window as any).KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+    });
+    document.dispatchEvent(event);
+    
+    // The overlay should be removed
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    
+    // Open Show large a third time
+    showLargeButton.click();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    
+    // Press Escape again
+    const event2 = new (dom.window as any).KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+    });
+    document.dispatchEvent(event2);
+    
+    // The overlay should be removed (and not cause an error from multiple listeners)
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+
   it('closes Show large overlay when Close button is clicked', () => {
     // Key "HI" in Morse: .... ..
     const morseStr = '.... ..';
@@ -312,8 +360,70 @@ describe('App integration', () => {
     
     resetButton.click();
     
-    // The profile should be cleared
-    expect(fakeStore.loadProfile()).toBeNull();
+    // The profile should be reset to defaults
+    const storedProfile = fakeStore.loadProfile();
+    expect(storedProfile).not.toBeNull();
+    expect(storedProfile?.dotAvg).toBe(240);
+    expect(storedProfile?.dashAvg).toBe(720);
+  });
+
+  it('reset timing resets the live decoder and footer display', () => {
+    // Start with a slow timing profile (learned slow timing)
+    const slowProfile = {
+      version: 1 as const,
+      dotAvg: 500,
+      dashAvg: 1500,
+      withinLetterGapAvg: 500,
+      betweenLetterGapAvg: 1500,
+      dotSamples: 10,
+      dashSamples: 10,
+      withinLetterGapSamples: 10,
+      betweenLetterGapSamples: 10,
+      minPressFraction: 0.25,
+      letterGapFloor: 0,
+      wordGapFloor: 0,
+    };
+    
+    // Create a new decoder with slow timing and re-render the app
+    if (detach) {
+      detach();
+    }
+    decoder = new MorseDecoder(slowProfile);
+    detach = renderApp(container, decoder, fakeSpeaker, fakeStore, fakeClock.now.bind(fakeClock));
+    
+    // Save the slow profile to storage
+    fakeStore.saveProfile(slowProfile);
+    
+    // Check the footer display shows slow timing
+    const footer = document.querySelector('.footer-timing') as HTMLElement;
+    expect(footer.textContent).toContain('dot 500 ms');
+    expect(footer.textContent).toContain('dash 1500 ms');
+    
+    // Find the Reset timing button and click it
+    const resetButton = document.querySelector('[aria-label="Reset timing"]') as HTMLButtonElement;
+    resetButton.click();
+    
+    // The store should be cleared
+    const storedProfile = fakeStore.loadProfile();
+    expect(storedProfile).not.toBeNull();
+    expect(storedProfile?.dotAvg).toBe(240);
+    expect(storedProfile?.dashAvg).toBe(720);
+    
+    // The footer should now show default timing
+    expect(footer.textContent).toContain('dot 240 ms');
+    expect(footer.textContent).toContain('dash 720 ms');
+    
+    // The decoder should use default timing: 300 ms should be classified as a dot
+    fakeClock.set(10000);
+    decoder.press(fakeClock.now());
+    fakeClock.advance(300); // 300 ms press
+    const events = decoder.release(fakeClock.now());
+    
+    // With default timing (dot avg 240 ms, dash avg 720 ms), 300 ms should be a dot
+    // The threshold is at (240 + 720) / 2 = 480 ms
+    // 300 < 480, so it's a dot
+    expect(events.some(e => e.symbol === 'dot')).toBe(true);
+    expect(events.some(e => e.symbol === 'dash')).toBe(false);
   });
 
   it('speaks when Enter is pressed on the Morse key button', () => {

@@ -17,6 +17,12 @@ export interface Speaker {
    * @returns A promise that resolves when voices are loaded
    */
   loadVoices(): Promise<void>;
+  
+  /**
+   * Check if speech synthesis is available and has voices.
+   * @returns true if at least one voice is available
+   */
+  hasVoice(): boolean;
 }
 
 /**
@@ -88,6 +94,13 @@ class SpeechSpeaker implements Speaker {
         }
       }, 1000);
     });
+  }
+  
+  hasVoice(): boolean {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      return false;
+    }
+    return this.voices.length > 0;
   }
   
   async speak(text: string): Promise<void> {

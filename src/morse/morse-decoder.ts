@@ -336,4 +336,14 @@ export class MorseDecoder {
       wordGapFloor: this.state.timing.wordGapFloor,
     };
   }
+
+  /**
+   * Reset the timing to defaults while keeping the typed text.
+   * Returns the new default profile.
+   */
+  resetTiming(): TimingProfile {
+    const defaultProf = defaultProfile();
+    this.state.timing = createAdaptiveTiming(defaultProf);
+    return defaultProf;
+  }
 }

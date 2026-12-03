@@ -200,17 +200,16 @@ export function renderApp(
       if (char === '.') {
         const dot = doc.createElement('span');
         dot.className = 'morse-dot';
-        dot.textContent = '•';
+        dot.setAttribute('aria-hidden', 'true');
         morseMarks.appendChild(dot);
       } else if (char === '-') {
         const dash = doc.createElement('span');
         dash.className = 'morse-dash';
-        dash.textContent = '–';
+        dash.setAttribute('aria-hidden', 'true');
         morseMarks.appendChild(dash);
       } else if (char === ' ') {
         const space = doc.createElement('span');
         space.className = 'morse-space';
-        space.textContent = '\u00A0';
         morseMarks.appendChild(space);
       }
     });
@@ -264,6 +263,7 @@ export function renderApp(
   let isPressed = false;
   let tickTimerId: number | null = null;
   let showLargeOverlay: HTMLElement | null = null;
+  let escapeHandler: ((e: KeyboardEvent) => void) | null = null;
   
   // Check if speaker has a voice
   checkSpeakerVoice();
@@ -284,7 +284,7 @@ export function renderApp(
       committedLetter.symbols.forEach(symbolType => {
         const span = doc.createElement('span');
         span.className = symbolType === 'dot' ? 'morse-dot' : 'morse-dash';
-        span.textContent = symbolType === 'dot' ? '•' : '–';
+        span.setAttribute('aria-hidden', 'true');
         marksRow.appendChild(span);
       });
       
@@ -310,7 +310,7 @@ export function renderApp(
       currentLetterSymbols.forEach(symbolType => {
         const span = doc.createElement('span');
         span.className = symbolType === 'dot' ? 'morse-dot' : 'morse-dash';
-        span.textContent = symbolType === 'dot' ? '•' : '–';
+        span.setAttribute('aria-hidden', 'true');
         marksRow.appendChild(span);
       });
       
@@ -451,7 +451,9 @@ export function renderApp(
   }
   
   function resetTiming(): void {
+    const defaultProf = decoder.resetTiming();
     store.resetProfile();
+    store.saveProfile(defaultProf);
     updateFooterTiming();
   }
   
@@ -489,28 +491,23 @@ export function renderApp(
     // Event listeners for closing
     closeButton.addEventListener('click', closeShowLarge);
     
-    const handleEscape = (e: KeyboardEvent) => {
+    escapeHandler = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.code === 'Escape') {
         closeShowLarge();
       }
     };
     
-    doc.addEventListener('keydown', handleEscape);
-    
-    // Store the escape handler so we can remove it later
-    overlay.dataset.escapeHandler = 'true';
+    doc.addEventListener('keydown', escapeHandler);
   }
   
   function closeShowLarge(): void {
     if (!showLargeOverlay) return;
     
     // Remove event listener
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.code === 'Escape') {
-        closeShowLarge();
-      }
-    };
-    doc.removeEventListener('keydown', handleEscape);
+    if (escapeHandler) {
+      doc.removeEventListener('keydown', escapeHandler);
+      escapeHandler = null;
+    }
     
     // Remove overlay
     showLargeOverlay.remove();
@@ -524,10 +521,8 @@ export function renderApp(
     await speaker.loadVoices();
     
     // Check if speaker has a voice
-    if ('hasVoice' in speaker && typeof (speaker as any).hasVoice === 'function') {
-      if (!(speaker as any).hasVoice()) {
-        openShowLarge('Speech is unavailable. Text will display here.');
-      }
+    if (!speaker.hasVoice()) {
+      openShowLarge('Speech is unavailable. Text will display here.');
     }
   }
   

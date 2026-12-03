@@ -8,7 +8,7 @@ Free, offline, browser-based. Kiroween 2026 entry — Resurrection category.
 
 ## How to use
 
-Open the [live app](https://hussnain-butt.github.io/dot-dash/). Press and hold the space bar or the big brass key on screen. A short press is a dot, a long press is a dash. Pause to end a letter. Type WATER (`.-- .- - . .-.`) and press the Speak button to hear "I need water". Eight dots erase the last letter. `.—.-` speaks the current message.
+Open the [live app](https://hussnain-butt.github.io/dot-dash/). Press and hold the space bar or the big brass key on screen. A short press is a dot, a long press is a dash. Pause to end a letter. Type WATER (`.-- .- - . .-.`) and press the Speak button to hear "I need water". Eight dots erase the last letter. `.-.-` speaks the current message.
 
 Tested in Chrome and Edge on Windows.
 
