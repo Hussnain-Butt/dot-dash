@@ -19,7 +19,12 @@ export default defineConfig({
       {
         test: {
           name: 'ui',
-          include: ['tests/ui/**/*.test.ts'],
+          include: [
+            'tests/ui/**/*.test.ts',
+            'tests/speech/**/*.test.ts',
+            'tests/storage/**/*.test.ts',
+            'tests/words/**/*.test.ts',
+          ],
           environment: 'jsdom',
         },
       },

@@ -185,20 +185,20 @@ Requirements covered: Req 2, 3, 4.4, 5, 6.2, 6.4, 6.5, 6.6, 7.3, 8, 10, 11.2, NF
 
 ## 7. Input capture adapter — `src/ui/input-capture.ts`
 
-- [ ] Create `src/ui/input-capture.ts` as the only DOM-touching adapter: listen to
+- [x] Create `src/ui/input-capture.ts` as the only DOM-touching adapter: listen to
   space-bar `keydown`/`keyup` (ignoring `repeat` events from a held key, per 1.5),
   `pointerdown`/`pointerup` on the on-screen Morse button (≥44×44 px, visible focus
   indicator, `aria-label`), and mouse/touch clicks, unifying all three into a single
   `{type:'press'|'release', timestamp}` stream via `performance.now()`.
-- [ ] Forward the stream to `MorseDecoder.press(ts)`/`release(ts)`; schedule a short
+- [x] Forward the stream to `MorseDecoder.press(ts)`/`release(ts)`; schedule a short
   `tick(ts)` interval timer so the current letter commits promptly at the letter
   threshold; run an idle-flush timer that calls `decoder.flush()` as a fallback before
   the speak action.
-- [ ] Wire Backspace and the on-screen undo button to `decoder.undoSymbol()`. Perform
+- [x] Wire Backspace and the on-screen undo button to `decoder.undoSymbol()`. Perform
   no decoding, classification, or timing math here — that all lives in `src/morse/`.
-- [ ] Enforce the purity boundary: confirm no `src/morse/` file imports from `src/ui/`
+- [x] Enforce the purity boundary: confirm no `src/morse/` file imports from `src/ui/`
   or touches the DOM.
-- [ ] Write `tests/ui/input-capture.test.ts` (jsdom): space keydown/keyup produce a
+- [x] Write `tests/ui/input-capture.test.ts` (jsdom): space keydown/keyup produce a
   press then a release; key-repeat events on a held key are ignored; pointer and click
   events map to the same stream; the adapter forwards to a mock decoder and never
   decodes itself; the button meets the 44×44 px, focus-indicator, and `aria-label`

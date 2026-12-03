@@ -32,7 +32,7 @@ The app must ship tomorrow, so exactly three tasks: (1) the word/phrase and stor
 
 ## Tasks
 
-- [ ] 1. Phrases, speaker, and profile store with unit tests (no DOM)
+- [x] 1. Phrases, speaker, and profile store with unit tests (no DOM)
 
 Deliverables: src/words/phrases.ts (Phrase interface, PHRASES array, expandKeyword helper), src/speech/speaker.ts (Speaker class with loadVoices and speak methods), src/storage/profile-store.ts (ProfileStore interface), tests/speech/speaker.test.ts (phrase expansion, voice loading), tests/storage/profile-store.test.ts (load/save/reset localStorage).
 
