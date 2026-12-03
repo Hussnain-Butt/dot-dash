@@ -1,0 +1,340 @@
+/**
+ * App integration tests: wire input through decoder to speech output.
+ * Uses jsdom with fake clock, fake speaker, and fake storage.
+ * 
+ * Requirements: Task 2 (input → decoder → speech).
+ */
+
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { JSDOM } from 'jsdom';
+import { MorseDecoder } from '../../src/morse/morse-decoder';
+import type { Speaker } from '../../src/speech/speaker';
+import type { ProfileStore } from '../../src/storage/profile-store';
+import type { TimingProfile } from '../../src/morse/profile';
+import { renderApp } from '../../src/ui/app';
+import { keyMorse } from '../morse/keying';
+
+/**
+ * Fake Speaker for testing
+ */
+class FakeSpeaker implements Speaker {
+  public spokenTexts: string[] = [];
+  
+  async loadVoices(): Promise<void> {
+    // No-op for fake
+  }
+  
+  async speak(text: string): Promise<void> {
+    this.spokenTexts.push(text);
+  }
+  
+  hasVoice(): boolean {
+    return true;
+  }
+}
+
+/**
+ * Fake ProfileStore for testing
+ */
+class FakeProfileStore implements ProfileStore {
+  private profile: TimingProfile | null = null;
+  
+  loadProfile(): TimingProfile | null {
+    return this.profile;
+  }
+  
+  saveProfile(profile: TimingProfile): void {
+    this.profile = profile;
+  }
+  
+  resetProfile(): void {
+    this.profile = null;
+  }
+}
+
+/**
+ * Fake clock for testing
+ */
+class FakeClock {
+  private time = 0;
+  
+  now(): number {
+    return this.time;
+  }
+  
+  advance(ms: number): void {
+    this.time += ms;
+  }
+  
+  set(ms: number): void {
+    this.time = ms;
+  }
+}
+
+describe('App integration', () => {
+  let dom: JSDOM;
+  let document: Document;
+  let container: HTMLElement;
+  let fakeSpeaker: FakeSpeaker;
+  let fakeStore: FakeProfileStore;
+  let fakeClock: FakeClock;
+  let decoder: MorseDecoder;
+  let detach: (() => void) | null = null;
+
+  beforeEach(() => {
+    // Set up jsdom
+    dom = new JSDOM('<!DOCTYPE html><html><body><div id="app"></div></body></html>', {
+      url: 'http://localhost/',
+      pretendToBeVisual: true,
+    });
+    document = dom.window.document;
+    
+    container = document.getElementById('app')!;
+    
+    // Create fakes
+    fakeSpeaker = new FakeSpeaker();
+    fakeStore = new FakeProfileStore();
+    fakeClock = new FakeClock();
+    decoder = new MorseDecoder();
+    
+    // Render app
+    detach = renderApp(container, decoder, fakeSpeaker, fakeStore, fakeClock.now.bind(fakeClock));
+  });
+
+  afterEach(() => {
+    if (detach) {
+      detach();
+      detach = null;
+    }
+  });
+
+  it('keys WATER through the app and speaks "I need water"', () => {
+    // Key "WATER" in Morse: .-- .- - . .-.
+    const morseStr = '.-- .- - . .-.';
+    
+    // Drive the decoder with ideal timing
+    const { endTime } = keyMorse(decoder, morseStr, 100, 240);
+    
+    // The text should be "WATER"
+    expect(decoder.getText()).toBe('WATER');
+    
+    // Find the Speak button and click it
+    const speakButton = document.querySelector('[aria-label="Speak message"]') as HTMLButtonElement;
+    expect(speakButton).not.toBeNull();
+    
+    speakButton.click();
+    
+    // The speaker should have been asked to say "I need water"
+    expect(fakeSpeaker.spokenTexts).toEqual(['I need water']);
+    
+    endTime; // suppress unused warning
+  });
+
+  it('calls undoSymbol when Backspace is pressed', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    expect(decoder.getText()).toBe('HI');
+    
+    // Press Backspace
+    const event = new (dom.window as any).KeyboardEvent('keydown', {
+      key: 'Backspace',
+      code: 'Backspace',
+      bubbles: true,
+    });
+    document.dispatchEvent(event);
+    
+    // The last character should be removed
+    expect(decoder.getText()).toBe('H');
+  });
+
+  it('calls undoSymbol when Undo button is clicked', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    expect(decoder.getText()).toBe('HI');
+    
+    // Find the Undo button and click it
+    const undoButton = document.querySelector('[aria-label="Undo"]') as HTMLButtonElement;
+    expect(undoButton).not.toBeNull();
+    
+    undoButton.click();
+    
+    // The last character should be removed
+    expect(decoder.getText()).toBe('H');
+  });
+
+  it('clears text when Clear button is clicked', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    expect(decoder.getText()).toBe('HI');
+    
+    // Find the Clear button and click it
+    const clearButton = document.querySelector('[aria-label="Clear text"]') as HTMLButtonElement;
+    expect(clearButton).not.toBeNull();
+    
+    clearButton.click();
+    
+    // The text should be empty
+    expect(decoder.getText()).toBe('');
+  });
+
+  it('speaks the full phrase when a phrase button is clicked', () => {
+    // Find the WATER phrase button and click it
+    const waterButton = Array.from(document.querySelectorAll('button')).find(
+      btn => btn.textContent?.includes('WATER')
+    ) as HTMLButtonElement;
+    expect(waterButton).not.toBeNull();
+    
+    waterButton.click();
+    
+    // The speaker should have been asked to say "I need water"
+    expect(fakeSpeaker.spokenTexts).toEqual(['I need water']);
+  });
+
+  it('opens Show large overlay when Show large button is clicked', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    // Find the Show large button and click it
+    const showLargeButton = document.querySelector('[aria-label="Show large text"]') as HTMLButtonElement;
+    expect(showLargeButton).not.toBeNull();
+    
+    showLargeButton.click();
+    
+    // The overlay should be visible
+    const overlay = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(overlay).not.toBeNull();
+    expect(overlay.getAttribute('aria-modal')).toBe('true');
+    
+    // The overlay should contain the text "HI"
+    expect(overlay.textContent).toContain('HI');
+  });
+
+  it('closes Show large overlay when Escape is pressed and returns focus to key', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    // Open Show large
+    const showLargeButton = document.querySelector('[aria-label="Show large text"]') as HTMLButtonElement;
+    showLargeButton.click();
+    
+    const overlay = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(overlay).not.toBeNull();
+    
+    // Press Escape
+    const event = new (dom.window as any).KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+    });
+    document.dispatchEvent(event);
+    
+    // The overlay should be removed
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    
+    // Focus should return to the Morse key button
+    const keyButton = document.querySelector('[aria-label="Morse key"]') as HTMLButtonElement;
+    expect(document.activeElement).toBe(keyButton);
+  });
+
+  it('closes Show large overlay when Close button is clicked', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    // Open Show large
+    const showLargeButton = document.querySelector('[aria-label="Show large text"]') as HTMLButtonElement;
+    showLargeButton.click();
+    
+    const overlay = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(overlay).not.toBeNull();
+    
+    // Find the Close button and click it
+    const closeButton = overlay.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+    expect(closeButton).not.toBeNull();
+    
+    closeButton.click();
+    
+    // The overlay should be removed
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('resets timing when Reset timing button is clicked', () => {
+    // Key "HI" in Morse: .... ..
+    const morseStr = '.... ..';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    // Save a profile first
+    fakeStore.saveProfile(decoder.getProfile());
+    expect(fakeStore.loadProfile()).not.toBeNull();
+    
+    // Find the Reset timing button and click it
+    const resetButton = document.querySelector('[aria-label="Reset timing"]') as HTMLButtonElement;
+    expect(resetButton).not.toBeNull();
+    
+    resetButton.click();
+    
+    // The profile should be cleared
+    expect(fakeStore.loadProfile()).toBeNull();
+  });
+
+  it('speaks when Enter is pressed on the Morse key button', () => {
+    // Key "WATER" in Morse: .-- .- - . .-.
+    const morseStr = '.-- .- - . .-.';
+    keyMorse(decoder, morseStr, 100, 240);
+    
+    expect(decoder.getText()).toBe('WATER');
+    
+    // Focus the Morse key button
+    const keyButton = document.querySelector('[aria-label="Morse key"]') as HTMLButtonElement;
+    keyButton.focus();
+    
+    // Press Enter
+    const event = new (dom.window as any).KeyboardEvent('keydown', {
+      key: 'Enter',
+      code: 'Enter',
+      bubbles: true,
+    });
+    keyButton.dispatchEvent(event);
+    
+    // The speaker should have been asked to say "I need water"
+    expect(fakeSpeaker.spokenTexts).toEqual(['I need water']);
+  });
+
+  it('opens Show large with notice when speaker has no voice', async () => {
+    // Replace the fake speaker with one that has no voice
+    class NoVoiceSpeaker implements Speaker {
+      async loadVoices() {}
+      async speak() {}
+      hasVoice(): boolean {
+        return false;
+      }
+    }
+    
+    const noVoiceSpeaker = new NoVoiceSpeaker();
+    
+    // Re-render app with no-voice speaker
+    if (detach) {
+      detach();
+    }
+    
+    detach = renderApp(container, decoder, noVoiceSpeaker, fakeStore, fakeClock.now.bind(fakeClock));
+    
+    // Wait a moment for async loadVoices to complete
+    await new Promise(resolve => setTimeout(resolve, 10));
+    
+    // The Show large overlay should be open
+    const overlay = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(overlay).not.toBeNull();
+    
+    // The overlay should contain a notice
+    expect(overlay.textContent).toMatch(/speech.*unavailable|voice.*unavailable/i);
+  });
+});

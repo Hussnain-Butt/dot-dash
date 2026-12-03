@@ -38,13 +38,13 @@ Deliverables: src/words/phrases.ts (Phrase interface, PHRASES array, expandKeywo
 
 Verification: npm test passes. No DOM touched. ProfileStore is injectable with fake localStorage.
 
-- [ ] 2. Input capture, app.ts wiring, and jsdom tests
+- [x] 2. Input capture, app.ts wiring, and jsdom tests
 
 Deliverables: src/ui/input-capture.ts (from morse-decoder Task 7), src/ui/app.ts (render Morse button, live tape, text display, control buttons, phrase board, Show Large overlay), tests/ui/app.test.ts (input produces press/release, decoder events update tape/text, speaker called on speak, phrase buttons work).
 
 Verification: npm test passes. App wires input through to spoken speech with fake speaker and fake storage. No web fonts. Focus indicators visible.
 
-- [ ] 3. Telegraph aesthetic, Show Large, and accessibility verification
+- [x] 3. Telegraph aesthetic, Show Large, and accessibility verification
 
 Deliverables: src/ui/styles.css (dark warm background, brass accents, system serif/monospace fonts, WCAG 2.2 AA contrast 4.5:1 or 3:1 large, 3:1 focus rings, prefers-reduced-motion), Morse button visual (embossed when released, 44x44 px), Show Large overlay (48 px+ serif text, Escape support), aria-labels (Morse Key, Undo, Speak message, Clear text, Show large text, Reset timing), live region (aria-live polite).
 
