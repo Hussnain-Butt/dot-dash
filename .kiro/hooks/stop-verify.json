@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Build and test on stop",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node \"e:\\Hakathon\\kiroween\\.kiro\\hooks\\run-verify.mjs\""
+      }
+    }
+  ]
+}
