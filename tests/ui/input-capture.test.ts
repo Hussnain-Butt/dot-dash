@@ -350,11 +350,11 @@ describe('InputCapture', () => {
   });
 
   describe('button attributes', () => {
-    it('button has aria-label for accessibility', async () => {
+    it('button has aria-label for accessibility', () => {
       expect(mockButton.getAttribute('aria-label')).toBe('Morse key');
     });
 
-    it('button can receive focus', async () => {
+    it('button can receive focus', () => {
       mockButton.focus();
       expect(document.activeElement).toBe(mockButton);
     });

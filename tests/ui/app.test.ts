@@ -5,7 +5,7 @@
  * Requirements: Task 2 (input → decoder → speech).
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { MorseDecoder } from '../../src/morse/morse-decoder';
 import type { Speaker } from '../../src/speech/speaker';
@@ -82,6 +82,8 @@ describe('App integration', () => {
   let detach: (() => void) | null = null;
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    
     // Set up jsdom
     dom = new JSDOM('<!DOCTYPE html><html><body><div id="app"></div></body></html>', {
       url: 'http://localhost/',
@@ -106,6 +108,7 @@ describe('App integration', () => {
       detach();
       detach = null;
     }
+    vi.useRealTimers();
   });
 
   it('keys WATER through the app and speaks "I need water"', () => {
@@ -355,8 +358,8 @@ describe('App integration', () => {
     
     detach = renderApp(container, decoder, noVoiceSpeaker, fakeStore, fakeClock.now.bind(fakeClock));
     
-    // Wait a moment for async loadVoices to complete
-    await new Promise(resolve => setTimeout(resolve, 10));
+    // Advance fake timers to allow async loadVoices to complete
+    await vi.advanceTimersByTimeAsync(10);
     
     // The Show large overlay should be open
     const overlay = document.querySelector('[role="dialog"]') as HTMLElement;

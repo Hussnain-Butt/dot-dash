@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createSpeaker } from '../../src/speech/speaker';
 
 /**
@@ -36,7 +36,7 @@ class FakeSpeechSynthesis {
   
   speak(utterance: SpeechSynthesisUtterance): void {
     this.utterances.push(utterance);
-    // Simulate async speak completion
+    // Simulate async speak completion with fake timers
     setTimeout(() => {
       if (utterance.onend) {
         utterance.onend(new Event('end') as unknown as SpeechSynthesisEvent);
@@ -60,6 +60,8 @@ describe('Speaker', () => {
   let originalSpeechSynthesisUtterance: typeof SpeechSynthesisUtterance;
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    
     // Save original globals
     originalSpeechSynthesis = globalThis.speechSynthesis;
     originalSpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
@@ -73,6 +75,8 @@ describe('Speaker', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
+    
     // Restore original globals
     if (originalSpeechSynthesis !== undefined) {
       globalThis.speechSynthesis = originalSpeechSynthesis;
@@ -95,7 +99,8 @@ describe('Speaker', () => {
       
       const speakPromise = speaker.speak('Hello world');
       
-      // Wait for the async speak to complete
+      // Advance fake timers to complete the speak
+      await vi.advanceTimersByTimeAsync(10);
       await speakPromise;
       
       // The utterance should have been created and passed to speak
@@ -105,7 +110,9 @@ describe('Speaker', () => {
     it('speaks the given text', async () => {
       const speaker = createSpeaker();
       
-      await speaker.speak('Test message');
+      const speakPromise = speaker.speak('Test message');
+      await vi.advanceTimersByTimeAsync(10);
+      await speakPromise;
       
       const utterance = fakeSynthesis.utterances[0];
       expect(utterance.text).toBe('Test message');
@@ -114,12 +121,14 @@ describe('Speaker', () => {
     it('returns a promise that resolves when speaking completes', async () => {
       const speaker = createSpeaker();
       
-      const startTime = Date.now();
-      await speaker.speak('Hello');
-      const duration = Date.now() - startTime;
+      const speakPromise = speaker.speak('Hello');
       
-      // Should complete (the fake has a 10ms delay)
-      expect(duration).toBeLessThan(100);
+      // Advance fake timers to complete the speak
+      await vi.advanceTimersByTimeAsync(10);
+      await speakPromise;
+      
+      // Promise should resolve
+      expect(fakeSynthesis.utterances.length).toBe(1);
     });
 
     it('handles empty string', async () => {
@@ -166,7 +175,9 @@ describe('Speaker', () => {
       const speaker = createSpeaker();
       const expandedText = expandKeyword('WATER');
       
-      await speaker.speak(expandedText);
+      const speakPromise = speaker.speak(expandedText);
+      await vi.advanceTimersByTimeAsync(10);
+      await speakPromise;
       
       const utterance = fakeSynthesis.utterances[0];
       expect(utterance.text).toBe('I need water');
