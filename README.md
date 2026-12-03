@@ -4,7 +4,7 @@ Live app: https://hussnain-butt.github.io/dot-dash/
 
 One-switch Morse code voice communicator for people who cannot speak and can barely
 move. Type with a single switch in Morse code; the browser speaks the message aloud.
-Free, offline, browser-based. Kiroween 2026 entry — Resurrection category.
+Free, browser-based, nothing to install. Kiroween 2026 entry — Resurrection category.
 
 ## How to use
 

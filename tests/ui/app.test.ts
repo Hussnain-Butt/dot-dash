@@ -150,6 +150,10 @@ describe('App integration', () => {
     
     // The last character should be removed
     expect(decoder.getText()).toBe('H');
+    
+    // The message panel should also update (verify the fix)
+    const messageText = document.querySelector('.message-text') as HTMLElement;
+    expect(messageText.textContent).toBe('H');
   });
 
   it('calls undoSymbol when Undo button is clicked', () => {
@@ -167,6 +171,10 @@ describe('App integration', () => {
     
     // The last character should be removed
     expect(decoder.getText()).toBe('H');
+    
+    // The message panel should also update (verify the fix)
+    const messageText = document.querySelector('.message-text') as HTMLElement;
+    expect(messageText.textContent).toBe('H');
   });
 
   it('clears text when Clear button is clicked', () => {
@@ -184,6 +192,10 @@ describe('App integration', () => {
     
     // The text should be empty
     expect(decoder.getText()).toBe('');
+    
+    // The message panel should show the hint (verify the fix)
+    const messageHint = document.querySelector('.message-hint') as HTMLElement;
+    expect(messageHint.style.display).not.toBe('none');
   });
 
   it('speaks the full phrase when a phrase button is clicked', () => {

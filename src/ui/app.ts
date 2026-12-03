@@ -377,6 +377,7 @@ export function renderApp(
   // Update UI from decoder events
   function handleDecoderEvents(events: DecoderEvent[]): void {
     let letterCommitted = false;
+    let textChanged = false;
     
     for (const event of events) {
       if (event.symbol === 'dot') {
@@ -393,14 +394,33 @@ export function renderApp(
         currentLetterId++;
         currentLetterSymbols = [];
         letterCommitted = true;
+        textChanged = true;
       } else if (event.space) {
         // Space committed
-        updateMessageDisplay();
-      } else if (event.erase_symbol || event.erase_letter || event.erase_word) {
-        // Erase: clear current symbols and committed letters
+        textChanged = true;
+      } else if (event.erase_symbol) {
+        // Erase symbol: remove the last mark from the current letter or the last committed letter
+        if (currentLetterSymbols.length > 0) {
+          currentLetterSymbols.pop();
+        } else if (committedLetters.length > 0) {
+          committedLetters.pop();
+        }
         currentLetterSymbols = [];
-        committedLetters = [];
-        currentLetterId = 0;
+        textChanged = true;
+      } else if (event.erase_letter) {
+        // Erase letter: remove the last committed letter
+        if (committedLetters.length > 0) {
+          committedLetters.pop();
+        }
+        currentLetterSymbols = [];
+        textChanged = true;
+      } else if (event.erase_word) {
+        // Erase word: rebuild from decoder text
+        const decoderText = decoder.getText();
+        const remainingLetters = decoderText.replace(/\s/g, '').length;
+        committedLetters = committedLetters.slice(0, remainingLetters);
+        currentLetterSymbols = [];
+        textChanged = true;
       } else if (event.speak) {
         // Speak prosign: speak the text, clear in-progress symbols
         currentLetterSymbols = [];
@@ -410,8 +430,10 @@ export function renderApp(
     
     // Update UI once after processing all events
     updateTape();
-    if (letterCommitted) {
+    if (textChanged) {
       updateMessageDisplay();
+    }
+    if (letterCommitted) {
       updateFooterTiming();
       // Save profile to storage
       store.saveProfile(decoder.getProfile());
@@ -440,14 +462,13 @@ export function renderApp(
   
   function clearText(): void {
     // Clear by calling undoSymbol repeatedly
-    while (decoder.getText().length > 0) {
-      decoder.undoSymbol();
+    const allEvents: DecoderEvent[] = [];
+    while (decoder.getText().length > 0 || currentLetterSymbols.length > 0) {
+      const events = decoder.undoSymbol();
+      allEvents.push(...events);
+      if (events.length === 0) break; // Safety guard
     }
-    committedLetters = [];
-    currentLetterSymbols = [];
-    currentLetterId = 0;
-    updateTape();
-    updateMessageDisplay();
+    handleDecoderEvents(allEvents);
   }
   
   function resetTiming(): void {
@@ -556,12 +577,8 @@ export function renderApp(
     // Backspace: undo
     if (e.code === 'Backspace' || e.key === 'Backspace') {
       e.preventDefault();
-      decoder.undoSymbol();
-      currentLetterSymbols = [];
-      committedLetters = [];
-      currentLetterId = 0;
-      updateTape();
-      updateMessageDisplay();
+      const events = decoder.undoSymbol();
+      handleDecoderEvents(events);
       return;
     }
     
@@ -597,12 +614,8 @@ export function renderApp(
   
   // Button event handlers
   undoButton.addEventListener('click', () => {
-    decoder.undoSymbol();
-    currentLetterSymbols = [];
-    committedLetters = [];
-    currentLetterId = 0;
-    updateTape();
-    updateMessageDisplay();
+    const events = decoder.undoSymbol();
+    handleDecoderEvents(events);
   });
   
   speakButton.addEventListener('click', () => {
