@@ -167,7 +167,9 @@ export function renderApp(
         updateTape();
         updateTextDisplay();
       } else if (event.speak) {
-        // Speak prosign: speak the text
+        // Speak prosign: speak the text, clear tape
+        currentLetter = '';
+        updateTape();
         speakDecodedText();
       }
     }

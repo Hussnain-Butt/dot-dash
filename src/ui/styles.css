@@ -222,8 +222,9 @@ body {
   min-height: 44px;
   padding: 1rem;
   
-  background-color: #2a2318;
-  border: 2px solid #5a4a38;
+  /* Brass/amber button (matching control-button style) */
+  background-color: #b8942c;
+  border: 2px solid #8b6914;
   border-radius: 4px;
   
   display: flex;
@@ -231,7 +232,7 @@ body {
   gap: 0.5rem;
   
   cursor: pointer;
-  transition: background-color 0.1s ease, border-color 0.1s ease;
+  transition: background-color 0.1s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -241,12 +242,11 @@ body {
 }
 
 .phrase-button:hover {
-  background-color: #3a3328;
-  border-color: #6a5a48;
+  background-color: #c4a030;
 }
 
 .phrase-button:active {
-  background-color: #4a4338;
+  background-color: #9a7b24;
 }
 
 .phrase-button:focus {
@@ -255,21 +255,21 @@ body {
 }
 
 .phrase-keyword {
-  color: #d4af37;
+  color: #1a1510;
   font-family: Georgia, 'Times New Roman', Times, serif;
   font-size: 20px;
   font-weight: bold;
 }
 
 .phrase-morse {
-  color: #a0937d;
+  color: #2a1f0f;
   font-family: 'Courier New', Courier, monospace;
   font-size: 16px;
   letter-spacing: 0.3em;
 }
 
 .phrase-text {
-  color: #f4e8d0;
+  color: #1a1510;
   font-family: Georgia, 'Times New Roman', Times, serif;
   font-size: 18px;
 }

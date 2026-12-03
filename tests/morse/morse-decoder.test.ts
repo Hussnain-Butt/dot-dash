@@ -253,6 +253,38 @@ describe('morse-decoder', () => {
       // Should remain empty
       expect(decoder.getText()).toBe('');
     });
+
+    it('erase prosign after a word-gap pause strips the space then deletes the last letter', () => {
+      const decoder = new MorseDecoder(defaultProfile());
+
+      // Key "AB" as a single sequence: ".- -..."
+      // But we need them as separate letters, so: ".-" (A) then "-..." (B)
+      const { endTime: endTimeA } = keyMorse(decoder, '.-', 100, 240);
+      expect(decoder.getText()).toBe('A');
+
+      // Key B after a between-letter gap (not word gap)
+      let time = endTimeA + 240;  // just after the letter gap
+      const { endTime: endTimeB } = keyMorse(decoder, '-...', time, 240);
+      expect(decoder.getText()).toBe('AB');
+
+      // Now pause past the word threshold (this doesn't add space yet)
+      time = endTimeB + 1680;  // word gap (7× 240 ms)
+      
+      // Key 8 dots for erase prosign
+      for (let i = 0; i < 8; i++) {
+        decoder.press(time);
+        time += 240;
+        decoder.release(time);
+        if (i < 7) time += 240;  // within-letter gap
+      }
+
+      // Tick to commit the erase prosign
+      time += 720;  // letter gap
+      decoder.tick(time);
+
+      // Should delete B: result is "A"
+      expect(decoder.getText()).toBe('A');
+    });
   });
 
   describe('speak prosign (.-.-)', () => {

@@ -265,11 +265,18 @@ export class MorseDecoder {
   }
 
   /**
-   * Undo the last committed letter (remove the last character from committed text).
+   * Undo the last committed letter (strip trailing spaces, then remove the last character).
    */
   private undoLetter(): void {
+    if (this.state.text.length === 0) {
+      return;
+    }
+
+    // Strip trailing spaces first
+    this.state.text = this.state.text.trimEnd();
+
+    // Now remove the last character
     if (this.state.text.length > 0) {
-      // Remove the last character from committed text
       this.state.text = this.state.text.slice(0, -1);
     }
   }

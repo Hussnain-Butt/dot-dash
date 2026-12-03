@@ -26,6 +26,7 @@ npm run build
 | [Vitest](https://vitest.dev/) | 5.1.0 | MIT |
 | [fast-check](https://fast-check.dev/) | 4.10.2 | MIT |
 | [jsdom](https://github.com/jsdom/jsdom) | 30.1.3 | MIT |
+| [@types/jsdom](https://www.npmjs.com/package/@types/jsdom) | 30.0.0 | MIT |
 | [GitHub Actions](https://github.com/actions) (checkout, setup-node, upload-pages-artifact, deploy-pages) | — | MIT |
 
 ## Kiro
