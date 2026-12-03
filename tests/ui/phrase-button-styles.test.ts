@@ -46,10 +46,31 @@ describe('phrase button styles', () => {
     expect(keywordMatch).not.toBeNull()
   })
 
-  it('phrase-morse renders with dot and dash spans', () => {
-    // Morse marks are rendered as inline flex with dot/dash children
-    const morseMatch = css.match(/\.phrase-morse\s*\{[^}]*display:\s*flex[^}]*\}/s)
+  it('phrase-morse renders as inline-flex with nowrap to keep marks on one line', () => {
+    // Morse marks are rendered as inline flex with nowrap to prevent wrapping
+    const morseMatch = css.match(/\.phrase-morse\s*\{[^}]*display:\s*inline-flex[^}]*flex-wrap:\s*nowrap[^}]*white-space:\s*nowrap[^}]*\}/s)
     expect(morseMatch).not.toBeNull()
+  })
+
+  it('phrase-morse has correct spacing between marks and letters', () => {
+    // 4px gap between marks, 14px between letters
+    const gapMatch = css.match(/\.phrase-morse\s*\{[^}]*gap:\s*4px[^}]*\}/s)
+    expect(gapMatch).not.toBeNull()
+    
+    const spaceMatch = css.match(/\.phrase-morse\s+\.morse-space\s*\{[^}]*width:\s*14px[^}]*\}/s)
+    expect(spaceMatch).not.toBeNull()
+  })
+
+  it('phrase-button uses single-column grid below 700px', () => {
+    // Mobile layout: stacked keyword, marks, sentence
+    const mobileMatch = css.match(/\.phrase-button\s*\{[^}]*grid-template-columns:\s*1fr[^}]*\}/s)
+    expect(mobileMatch).not.toBeNull()
+  })
+
+  it('phrase-button uses three-column grid from 700px up', () => {
+    // Wide layout: keyword (minmax(6rem, auto)), marks (max-content), sentence (1fr)
+    const wideMatch = css.match(/@media\s*\(min-width:\s*700px\)\s*\{[^}]*\.phrase-button\s*\{[^}]*grid-template-columns:\s*minmax\(6rem,\s*auto\)\s+max-content\s+1fr[^}]*\}/s)
+    expect(wideMatch).not.toBeNull()
   })
 
   it('phrase-text has parchment text for high contrast', () => {

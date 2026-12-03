@@ -145,8 +145,13 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  overflow-x: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
   white-space: nowrap;
+}
+
+.register-tape::-webkit-scrollbar {
+  display: none;
 }
 
 .letter-group {
@@ -185,7 +190,7 @@ body {
 .letter-marker {
   color: var(--ink);
   font-family: 'Courier New', Courier, ui-monospace, monospace;
-  font-size: 18px;
+  font-size: 1.125rem;
   margin-top: 0.25rem;
   text-align: center;
 }
@@ -300,7 +305,7 @@ body {
   background-color: var(--walnut-raised);
   border: 2px solid var(--brass-deep);
   border-radius: 8px;
-  padding: 1.5rem;
+  padding: 2.5rem 1.5rem 1.5rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -375,7 +380,7 @@ body {
   border-radius: 50%;
   position: absolute;
   top: 12px;
-  left: 12px;
+  right: 12px;
   transition: background-color 0.1s ease, box-shadow 0.1s ease;
 }
 
@@ -502,18 +507,18 @@ body {
   border: none;
   border-bottom: 1px solid var(--brass-deep);
   display: grid;
-  grid-template-columns: 120px 200px 1fr;
-  gap: 1rem;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
   align-items: center;
   cursor: pointer;
   transition: background-color 0.1s ease;
   text-align: left;
 }
 
-@media (max-width: 899px) {
+@media (min-width: 700px) {
   .phrase-button {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
+    grid-template-columns: minmax(6rem, auto) max-content 1fr;
+    gap: 1rem;
   }
 }
 
@@ -548,10 +553,11 @@ body {
 }
 
 .phrase-morse {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  flex-wrap: wrap;
+  gap: 4px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .phrase-morse .morse-dot,
@@ -560,7 +566,7 @@ body {
 }
 
 .phrase-morse .morse-space {
-  width: 8px;
+  width: 14px;
 }
 
 .phrase-text {
