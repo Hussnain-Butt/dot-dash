@@ -83,7 +83,7 @@ export function deserializeProfile(json: string): TimingProfile | null {
       return null;
     }
 
-    // Validate every required field: must be a non-negative number, present, and not NaN.
+    // Validate every required field: must be a finite non-negative number, present.
     const requiredNumbers = [
       'dotAvg',
       'dashAvg',
@@ -95,7 +95,7 @@ export function deserializeProfile(json: string): TimingProfile | null {
     ];
     for (const field of requiredNumbers) {
       const val = obj[field];
-      if (typeof val !== 'number' || isNaN(val) || val < 0) {
+      if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
         return null;
       }
     }

@@ -6,7 +6,7 @@
       "trigger": "Stop",
       "action": {
         "type": "command",
-        "command": "node \"e:\\Hakathon\\kiroween\\.kiro\\hooks\\run-verify.mjs\""
+        "command": "node .kiro/hooks/run-verify.mjs"
       }
     }
   ]

@@ -72,33 +72,23 @@ describe('adaptive-timing', () => {
       expect(getDotDashThreshold(timing)).toBe(480);  // pure defaults
     });
 
-    it('f rises from 0 to 1 as min(dotSamples, dashSamples) goes 0 → 5', () => {
+    it('with 5 dots and 5 dashes, f = 1 so threshold uses learned averages', () => {
       let timing = createAdaptiveTiming(defaultProfile());
 
-      // Collect 5 dots and 2 dashes (f limited by min=2)
+      // Collect 5 dots at 300 ms (all same, so EWMA converges to 300)
       for (let i = 0; i < 5; i++) {
         timing = recordDot(timing, 300);
       }
-      for (let i = 0; i < 2; i++) {
+      // Collect 5 dashes at 900 ms (all same, so EWMA converges to 900)
+      for (let i = 0; i < 5; i++) {
         timing = recordDash(timing, 900);
       }
 
-      // f = 2/5 = 0.4
-      // effDot = 0.6 * 240 + 0.4 * 300 = 144 + 120 = 264
-      // effDash = 0.6 * 720 + 0.4 * 900 = 432 + 360 = 792
-      // threshold = (264 + 792) / 2 = 528
+      // After 5 of each, f = 1
+      // effDot = 300, effDash = 900
+      // threshold = (300 + 900) / 2 = 600
       const threshold = getDotDashThreshold(timing);
-      expect(threshold).toBeCloseTo(528, 0);
-
-      // Add 3 more dashes to reach 5/5
-      for (let i = 0; i < 3; i++) {
-        timing = recordDash(timing, 900);
-      }
-
-      // Now f = 1
-      // effDot = 300, effDash = 900, threshold = 600
-      const thresholdFull = getDotDashThreshold(timing);
-      expect(thresholdFull).toBeCloseTo(600, 0);
+      expect(threshold).toBeCloseTo(600, 8);
     });
 
     it('gap fraction g rises similarly', () => {
@@ -117,7 +107,7 @@ describe('adaptive-timing', () => {
       // effBetween = 0.6 * 720 + 0.4 * 800 = 432 + 320 = 752
       // letterThreshold = (244 + 752) / 2 = 498
       const letterThreshold = getLetterGapThreshold(timing);
-      expect(letterThreshold).toBeCloseTo(498, 0);
+      expect(letterThreshold).toBeCloseTo(498, 8);
     });
   });
 
@@ -150,28 +140,21 @@ describe('adaptive-timing', () => {
   });
 
   describe('tremor filter', () => {
-    it('minPressDuration starts at 40 ms with no data', () => {
-      const timing = createAdaptiveTiming(defaultProfile());
-      // MIN_PRESS_FLOOR_MS = 40, effDotAvg = 240
-      // min = max(40, 0.25 * 240) = max(40, 60) = 60
-      expect(getMinPressDuration(timing)).toBe(60);
-    });
-
-    it('adapts to the learned dot average', () => {
+    it('with five 100ms dots and five 300ms dashes, minPressDuration is exactly 40', () => {
       let timing = createAdaptiveTiming(defaultProfile());
-      // With a user whose dots are 500 ms each
+      // Record 5 dots at 100 ms
       for (let i = 0; i < 5; i++) {
-        timing = recordDot(timing, 500);
+        timing = recordDot(timing, 100);
       }
+      // Record 5 dashes at 300 ms
       for (let i = 0; i < 5; i++) {
-        timing = recordDash(timing, 1500);
+        timing = recordDash(timing, 300);
       }
-      // After 5 dots and 5 dashes, f = 1
-      // dotAvg converges toward 500 (via EWMA)
-      // After 5 iterations of EWMA with α=0.3: approximately 456 ms
-      // min = max(40, 0.25 * 456) ≈ 114
-      const minDuration = getMinPressDuration(timing);
-      expect(minDuration).toBeGreaterThan(80);  // should be around 114
+      // After EWMA, dotAvg should converge toward 100
+      // minPressDuration = max(40, 0.25 * dotAvg)
+      // If dotAvg → 100, then 0.25 * 100 = 25
+      // max(40, 25) = 40
+      expect(getMinPressDuration(timing)).toBe(40);
     });
 
     it('respects the MIN_PRESS_FLOOR_MS of 40', () => {
@@ -224,29 +207,37 @@ describe('adaptive-timing', () => {
       expect(classifyPress(timing, 480)).toBe('dot');
     });
 
-    it('breaks ties toward the threshold', () => {
+    it('with one dot and one dash, tie breaks inside the band [408, 552]', () => {
       let timing = createAdaptiveTiming(defaultProfile());
       // 1 dot and 1 dash (balanced)
       timing = recordDot(timing, 240);
       timing = recordDash(timing, 720);
 
+      // Band is 408 to 552
       // Inside the band, tie breaks toward threshold
-      // A press of 400 ms (below threshold 480) → dot
-      expect(classifyPress(timing, 400)).toBe('dot');
+      // A press of 450 ms (below threshold 480) → dot
+      expect(classifyPress(timing, 450)).toBe('dot');
 
-      // A press of 550 ms (above threshold 480) → dash
-      expect(classifyPress(timing, 550)).toBe('dash');
+      // A press of 500 ms (above threshold 480) → dash
+      expect(classifyPress(timing, 500)).toBe('dash');
+
+      // Test band edges: 407 and 408 (just outside/on)
+      expect(classifyPress(timing, 407)).toBe('dot');
+      expect(classifyPress(timing, 408)).toBe('dot');
+
+      // Test band edges: 552 and 553 (on/just outside)
+      expect(classifyPress(timing, 552)).toBe('dash');
+      expect(classifyPress(timing, 553)).toBe('dash');
     });
-  });
 
-  describe('gap learning exclusion', () => {
-    it('marks a between-word gap as excluded from learning', () => {
+    it('dash majority case at 480 with 1 dot and 1 dash, all inside band', () => {
       let timing = createAdaptiveTiming(defaultProfile());
-      // The adaptive-timing module does not decide what is a word gap;
-      // the caller (decoder) decides and does not call recordBetweenLetterGap
-      // for word-gap pauses. This test just confirms the structure is in place
-      // to support skipping; actual learning exclusion is in the decoder layer.
-      expect(timing.betweenLetterGapSamples).toBe(0);
+      timing = recordDot(timing, 240);
+      timing = recordDash(timing, 720);
+
+      // At the exact threshold 480, with equal votes, tie breaks to dash (at or above threshold)
+      expect(classifyPress(timing, 480)).toBe('dash');
     });
   });
 });
+

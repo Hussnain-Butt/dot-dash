@@ -105,28 +105,28 @@ Requirements covered: Req 2.1, 2.2, 2.3, 3.3, 4.2, 4.4, 6.1, 6.2, 6.3, 6.4, 6.5,
 
 ## 5. Decoder orchestrator — `src/morse/morse-decoder.ts` (+ `index.ts`)
 
-- [ ] Define `DecoderState` (text, currentLetter, pressed, lastReleaseTs,
+- [x] Define `DecoderState` (text, currentLetter, pressed, lastReleaseTs,
   lastPressTs, dotCount, dashCount, consecutiveErase, timing) and the `DecoderEvent`
   union (`symbol`, `letter`, `space`, `erase_symbol`, `erase_letter`, `erase_word`,
   `ignored`) per design §2.
-- [ ] Implement `MorseDecoder` holding the state, constructed from an optional
+- [x] Implement `MorseDecoder` holding the state, constructed from an optional
   `TimingProfile`, exposing `press(ts)`, `release(ts)`, `tick(ts)`, `flush()`,
   `undoSymbol()`, `getText()`, `getProfile()`, each returning `DecoderEvent[]`.
-- [ ] `press(ts)`: measure `gap = ts − lastReleaseTs` (first press has no gap);
+- [x] `press(ts)`: measure `gap = ts − lastReleaseTs` (first press has no gap);
   within-letter (`gap < letterGapThreshold`) continues the current letter and learns
   the within-letter gap; between-letter (`letterGapThreshold ≤ gap < wordGapThreshold`)
   commits the current letter and learns the between-letter gap; between-word
   (`gap ≥ wordGapThreshold`) commits the letter, inserts exactly one space, and learns
   nothing (Req 4.4); set `pressed=true`, `lastPressTs=ts`.
-- [ ] `release(ts)`: `duration = ts − lastPressTs`; if below `minPressDuration` emit
+- [x] `release(ts)`: `duration = ts − lastPressTs`; if below `minPressDuration` emit
   `{ignored}` and learn nothing; otherwise classify dot/dash, update the dot/dash
   EWMA + counts, push the symbol into `currentLetter`, emit `{symbol}`.
-- [ ] `commitCurrentLetter()` with the **empty-letter guard (review rule)**: if
+- [x] `commitCurrentLetter()` with the **empty-letter guard (review rule)**: if
   `currentLetter` is empty, do nothing and emit nothing — committing an empty current
   letter never produces a `□`. Consequently a `tick` that fires after a letter was
   already committed is a no-op, and a press that follows a tick commit never adds a
   white square.
-- [ ] On commit of a non-empty letter: if the sequence equals `ERASE_PROSIGN`
+- [x] On commit of a non-empty letter: if the sequence equals `ERASE_PROSIGN`
   (`........`) apply the erase prosign — first occurrence → `undoLetter()` +
   `{erase_letter}` and set `consecutiveErase=true`; a second `........` in a row →
   `undoWord()` (strip trailing spaces, then remove the last word back to and including
@@ -135,22 +135,22 @@ Requirements covered: Req 2.1, 2.2, 2.3, 3.3, 4.2, 4.4, 6.1, 6.2, 6.3, 6.4, 6.5,
   add no text, and reset `consecutiveErase=false`; otherwise decode via the table,
   appending the char or `□` (non-spoken) to `text`, resetting `consecutiveErase=false`;
   always clear `currentLetter` after a real commit.
-- [ ] `tick(ts)`: if pressed, or `lastReleaseTs == null`, or `currentLetter` is empty →
+- [x] `tick(ts)`: if pressed, or `lastReleaseTs == null`, or `currentLetter` is empty →
   no-op; else if `gap ≥ letterGapThreshold` commit the current letter (no space) and
   emit `{letter}` so the letter appears promptly within one letter-threshold of its
   release.
-- [ ] `flush()`: commit `currentLetter` if non-empty (no trailing space) emitting
+- [x] `flush()`: commit `currentLetter` if non-empty (no trailing space) emitting
   `{letter}`; otherwise nothing.
-- [ ] Implement `undoSymbol()` (pop the last dot/dash from a non-empty partial letter,
+- [x] Implement `undoSymbol()` (pop the last dot/dash from a non-empty partial letter,
   else remove the last committed char), `undoLetter()`, and `undoWord()` with the
   edge cases from design §6 (no-op on empty text+letter; clears all text when there is
   no space). Never require a second simultaneous input.
-- [ ] Add totality/error guards: stray release/press ignored, non-monotonic or
+- [x] Add totality/error guards: stray release/press ignored, non-monotonic or
   negative timestamps skipped for learning, zero-length press ignored as tremor;
   no input sequence ever throws or leaves invalid state.
-- [ ] Add `src/morse/index.ts` re-exporting the public surface (`MorseDecoder`,
+- [x] Add `src/morse/index.ts` re-exporting the public surface (`MorseDecoder`,
   `TimingProfile`, table constants, profile helpers, event/symbol types).
-- [ ] Write `tests/morse/morse-decoder.test.ts`: a press→release→tick→flush round-trip
+- [x] Write `tests/morse/morse-decoder.test.ts`: a press→release→tick→flush round-trip
   decodes a word; `tick` commits a partial letter promptly; the empty-letter commit
   guard holds (no `□` after a tick commit; a press following a tick commit never adds
   a white square); `undoSymbol` pops partial-then-committed; a single `........`
@@ -164,18 +164,18 @@ NFRs (purity, totality/error handling, real-time latency).
 
 ## 6. Property-based tests P1–P3 — `tests/morse/properties.test.ts`
 
-- [ ] Add a fast-check helper that encodes a supported text into an ideal-timing
+- [x] Add a fast-check helper that encodes a supported text into an ideal-timing
   press/release stream (dot=1u, dash=3u, within-letter gap=1u, between-letter gap=3u,
   between-word gap=7u) using the decoder's learned unit, plus a calibration runner
   that feeds 5 dots then 5 dashes.
-- [ ] P1 — Encode/decode round-trip: for any text from the supported character set,
+- [x] P1 — Encode/decode round-trip: for any text from the supported character set,
   `decode(encode(text)) === text` (Req 5).
-- [ ] P2 — Scale invariance once learned: after calibration, scaling all durations by
+- [x] P2 — Scale invariance once learned: after calibration, scaling all durations by
   `k` (bounded so every scaled press stays above the 40 ms tremor floor, with no pause
   floors set) leaves the decoded text unchanged (Req 6.4, 6.5).
-- [ ] P3 — Never crashes on random presses: arbitrary/non-monotonic/negative
+- [x] P3 — Never crashes on random presses: arbitrary/non-monotonic/negative
   timestamps never throw and `getText()` is always a string (error handling).
-- [ ] Run `vitest --run` and confirm properties P1, P2, P3 pass.
+- [x] Run `vitest --run` and confirm properties P1, P2, P3 pass.
 
 Note: Properties P4–P12 are covered by the example-based tests of Tasks 2–5 and the
 unit tests in `tests/morse/adaptive-timing.test.ts`.

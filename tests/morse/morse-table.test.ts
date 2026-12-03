@@ -7,34 +7,82 @@ import {
 } from '../../src/morse/morse-table';
 
 describe('morse-table', () => {
+  describe('literal char-to-code mappings', () => {
+    it('all 26 letters map to their correct codes', () => {
+      const letterCodes: Record<string, string> = {
+        'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',   'E': '.',
+        'F': '..-.',  'G': '--.',   'H': '....',  'I': '..',    'J': '.---',
+        'K': '-.-',   'L': '.-..',  'M': '--',    'N': '-.',    'O': '---',
+        'P': '.--.',  'Q': '--.-',  'R': '.-.',   'S': '...',   'T': '-',
+        'U': '..-',   'V': '...-',  'W': '.--',   'X': '-..-',  'Y': '-.--',
+        'Z': '--..',
+      };
+      for (const [char, expectedCode] of Object.entries(letterCodes)) {
+        expect(encodeChar(char)).toBe(expectedCode);
+        expect(decodeSequence(expectedCode)).toBe(char);
+      }
+    });
+
+    it('all 10 digits map to their correct codes', () => {
+      const digitCodes: Record<string, string> = {
+        '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+        '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+      };
+      for (const [char, expectedCode] of Object.entries(digitCodes)) {
+        expect(encodeChar(char)).toBe(expectedCode);
+        expect(decodeSequence(expectedCode)).toBe(char);
+      }
+    });
+
+    it('all punctuation marks map to their correct codes', () => {
+      const punctCodes: Record<string, string> = {
+        '.': '.-.-.-',  ',': '--..--', '?': '..--..', "'": '.----.', '!': '-.-.--', 
+        '/': '-..-.', '(': '-.--.', ')': '-.--.-', '&': '.-...', ':': '---...',
+        ';': '-.-.-.', '=': '-...-', '+': '.-.-.', '-': '-....-', '_': '..--.-',
+        '"': '.-..-.', '@': '.--.-.', 
+      };
+      for (const [char, expectedCode] of Object.entries(punctCodes)) {
+        expect(encodeChar(char)).toBe(expectedCode);
+        expect(decodeSequence(expectedCode)).toBe(char);
+      }
+    });
+  });
+
+  describe('table size and reserved prosigns', () => {
+    it('table contains exactly 26 + 10 + 17 = 53 entries', () => {
+      // Count table entries
+      let count = 0;
+      for (const _ of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') count++;
+      for (const _ of '0123456789') count++;
+      for (const _ of ".,?'!/()&:;=+-_\"@") count++;
+      expect(count).toBe(53);
+      
+      // Verify by encoding all and counting unique codes
+      const codes = new Set<string>();
+      for (const char of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?'!/()&:;=+-_\"@") {
+        const code = encodeChar(char);
+        expect(code).toBeDefined();
+        codes.add(code!);
+      }
+      expect(codes.size).toBe(53);
+    });
+
+    it('no code in the table equals ERASE_PROSIGN (........)', () => {
+      const allChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?'!/()&:;=+-_\"@";
+      for (const char of allChars) {
+        expect(encodeChar(char)).not.toBe(ERASE_PROSIGN);
+      }
+    });
+
+    it('no code in the table equals SPEAK_PROSIGN (.-.-)', () => {
+      const allChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?'!/()&:;=+-_\"@";
+      for (const char of allChars) {
+        expect(encodeChar(char)).not.toBe(SPEAK_PROSIGN);
+      }
+    });
+  });
+
   describe('decodeSequence', () => {
-    it('decodes all letters A–Z', () => {
-      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      for (const char of letters) {
-        const code = encodeChar(char);
-        expect(code).toBeDefined();
-        expect(decodeSequence(code!)).toBe(char);
-      }
-    });
-
-    it('decodes all digits 0–9', () => {
-      const digits = '0123456789';
-      for (const char of digits) {
-        const code = encodeChar(char);
-        expect(code).toBeDefined();
-        expect(decodeSequence(code!)).toBe(char);
-      }
-    });
-
-    it('decodes all punctuation marks', () => {
-      const punctuation = '.,-?\'!/()\&:;=+-_"@';
-      for (const char of punctuation) {
-        const code = encodeChar(char);
-        expect(code).toBeDefined();
-        expect(decodeSequence(code!)).toBe(char);
-      }
-    });
-
     it('returns null for unknown sequences', () => {
       expect(decodeSequence('.......')).toBeNull();  // 7 dots, not a valid char
       expect(decodeSequence('----')).toBeNull();     // 4 dashes, not a valid char
@@ -51,41 +99,11 @@ describe('morse-table', () => {
   });
 
   describe('encodeChar', () => {
-    it('encodes all letters A–Z', () => {
-      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      for (const char of letters) {
-        const code = encodeChar(char);
-        expect(code).toBeDefined();
-        expect(/^[\.\-]+$/.test(code!)).toBe(true);
-      }
-    });
-
-    it('encodes all digits 0–9', () => {
-      const digits = '0123456789';
-      for (const char of digits) {
-        const code = encodeChar(char);
-        expect(code).toBeDefined();
-        expect(/^[\.\-]+$/.test(code!)).toBe(true);
-      }
-    });
-
-    it('encodes all punctuation marks', () => {
-      const punctuation = '.,-?\'!/()\&:;=+-_"@';
-      for (const char of punctuation) {
-        const code = encodeChar(char);
-        expect(code).toBeDefined();
-        expect(/^[\.\-]+$/.test(code!)).toBe(true);
-      }
-    });
-
-    it('returns null for ERASE_PROSIGN (control, not printable)', () => {
-      expect(encodeChar('\u{0008}')).toBeNull();  // backspace or other control
-    });
-
     it('returns null for unknown characters', () => {
       expect(encodeChar('\n')).toBeNull();
       expect(encodeChar('\t')).toBeNull();
-      expect(encodeChar('@+#')).toBeNull();
+      expect(encodeChar('#')).toBeNull();
+      expect(encodeChar('*')).toBeNull();
     });
   });
 
@@ -120,3 +138,4 @@ describe('morse-table', () => {
     });
   });
 });
+

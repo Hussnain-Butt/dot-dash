@@ -85,6 +85,12 @@ describe('profile', () => {
       expect(deserializeProfile(badJson)).toBeNull();
     });
 
+    it('returns null for Infinity (1e999) in numeric fields', () => {
+      const obj = { ...defaultProfile(), dotAvg: 1e999 };
+      const json = JSON.stringify(obj);
+      expect(deserializeProfile(json)).toBeNull();
+    });
+
     it('returns null for negative values in numeric fields', () => {
       const p = defaultProfile();
       const modified = { ...p, dotAvg: -100 };
@@ -122,6 +128,7 @@ describe('profile', () => {
         minPressFraction: fc.float({
           min: Math.fround(0.001),
           max: Math.fround(1),
+          noNaN: true,
         }),
         letterGapFloor: fc.integer({ min: 0, max: 1000 }),
         wordGapFloor: fc.integer({ min: 0, max: 2000 }),
@@ -134,6 +141,21 @@ describe('profile', () => {
           expect(restored).toEqual(original);
         })
       );
+    });
+
+    it('returns null when NaN is present in numeric fields', () => {
+      const obj = { ...defaultProfile(), dotAvg: NaN };
+      const json = JSON.stringify(obj);
+      expect(deserializeProfile(json)).toBeNull();
+    });
+
+    it('returns null when a field is corrupted', () => {
+      const original = defaultProfile();
+      const json = serializeProfile(original);
+      
+      // Corrupt one field: replace a valid number with an invalid one
+      const corrupted = json.replace('"dotAvg":240', '"dotAvg":-100');
+      expect(deserializeProfile(corrupted)).toBeNull();
     });
 
     it('corrupted/unknown-version data returns null', () => {

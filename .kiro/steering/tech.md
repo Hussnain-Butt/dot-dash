@@ -4,14 +4,18 @@ inclusion: always
 
 # Dot-Dash — Technology
 
-## Stack
+## Stack (Kiroween 2026)
 
 - Static site in TypeScript, built with Vite.
 - Hosted on GitHub Pages.
 - Vitest for unit tests; fast-check for property-based tests.
-- Web Speech API for speech output; Web Audio API for any sound feedback.
+- Web Speech API for speech output.
 - localStorage for the user's timing profile and saved phrases.
-- Service worker for offline use.
+
+## Stack (later)
+
+- Web Audio API for sound feedback (post-Kiroween).
+- Service worker for offline use (post-Kiroween).
 
 ## Constraints
 

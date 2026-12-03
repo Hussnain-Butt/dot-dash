@@ -7,7 +7,7 @@
       "matcher": "^(fs_write|fs_append|str_replace)$",
       "action": {
         "type": "command",
-        "command": "node \"e:\\Hakathon\\kiroween\\.kiro\\hooks\\no-network-calls.mjs\""
+        "command": "node .kiro/hooks/no-network-calls.mjs"
       }
     }
   ]
