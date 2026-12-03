@@ -46,18 +46,30 @@ describe('phrase button styles', () => {
     expect(keywordMatch).not.toBeNull()
   })
 
-  it('phrase-morse renders as inline-flex with nowrap to keep marks on one line', () => {
-    // Morse marks are rendered as inline flex with nowrap to prevent wrapping
-    const morseMatch = css.match(/\.phrase-morse\s*\{[^}]*display:\s*inline-flex[^}]*flex-wrap:\s*nowrap[^}]*white-space:\s*nowrap[^}]*\}/s)
+  it('phrase-morse allows wrapping between letters on narrow screens', () => {
+    // Morse marks wrap between letter groups below 700px
+    const morseMatch = css.match(/\.phrase-morse\s*\{[^}]*display:\s*inline-flex[^}]*flex-wrap:\s*wrap[^}]*\}/s)
     expect(morseMatch).not.toBeNull()
+    
+    // Letter groups keep marks of one letter together
+    const letterGroupMatch = css.match(/\.morse-letter-group\s*\{[^}]*display:\s*inline-flex[^}]*flex-wrap:\s*nowrap[^}]*\}/s)
+    expect(letterGroupMatch).not.toBeNull()
+    
+    // From 700px up, marks stay on one line
+    const noWrapWideMatch = css.match(/@media\s*\(min-width:\s*700px\)\s*\{[^}]*\.phrase-morse\s*\{[^}]*flex-wrap:\s*nowrap[^}]*\}/s)
+    expect(noWrapWideMatch).not.toBeNull()
   })
 
-  it('phrase-morse has correct spacing between marks and letters', () => {
-    // 4px gap between marks, 14px between letters
+  it('phrase-morse has correct spacing between letter groups', () => {
+    // 4px gap between letter groups and within groups
     const gapMatch = css.match(/\.phrase-morse\s*\{[^}]*gap:\s*4px[^}]*\}/s)
     expect(gapMatch).not.toBeNull()
     
-    const spaceMatch = css.match(/\.phrase-morse\s+\.morse-space\s*\{[^}]*width:\s*14px[^}]*\}/s)
+    const letterGroupGapMatch = css.match(/\.morse-letter-group\s*\{[^}]*gap:\s*4px[^}]*\}/s)
+    expect(letterGroupGapMatch).not.toBeNull()
+    
+    // 8px space between letter groups
+    const spaceMatch = css.match(/\.phrase-morse\s+\.morse-space\s*\{[^}]*width:\s*8px[^}]*\}/s)
     expect(spaceMatch).not.toBeNull()
   })
 

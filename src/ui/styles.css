@@ -556,8 +556,21 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  row-gap: 4px;
+  flex-wrap: wrap;
+}
+
+.morse-letter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex-wrap: nowrap;
-  white-space: nowrap;
+}
+
+@media (min-width: 700px) {
+  .phrase-morse {
+    flex-wrap: nowrap;
+  }
 }
 
 .phrase-morse .morse-dot,
@@ -566,7 +579,7 @@ body {
 }
 
 .phrase-morse .morse-space {
-  width: 14px;
+  width: 8px;
 }
 
 .phrase-text {

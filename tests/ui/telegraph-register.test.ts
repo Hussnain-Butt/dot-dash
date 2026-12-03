@@ -288,6 +288,28 @@ describe('Telegraph Register Design', () => {
       expect((dots?.length || 0) + (dashes?.length || 0)).toBeGreaterThan(0);
     });
 
+    it('groups morse marks per letter for wrapping control', () => {
+      const phraseButtons = document.querySelectorAll('.phrase-button');
+      const morseContainer = phraseButtons[0].querySelector('.phrase-morse');
+      expect(morseContainer).not.toBeNull();
+      
+      // Each letter's marks should be wrapped in a morse-letter-group
+      const letterGroups = morseContainer?.querySelectorAll('.morse-letter-group');
+      expect(letterGroups).not.toBeNull();
+      expect(letterGroups!.length).toBeGreaterThan(0);
+      
+      // Each group should contain only dots and dashes, no spaces
+      letterGroups?.forEach(group => {
+        const dots = group.querySelectorAll('.morse-dot');
+        const dashes = group.querySelectorAll('.morse-dash');
+        const spaces = group.querySelectorAll('.morse-space');
+        
+        expect((dots.length + dashes.length)).toBeGreaterThan(0);
+        expect(spaces.length).toBe(0);
+      });
+    });
+
+
     it('renders sentence in serif face', () => {
       const phraseButtons = document.querySelectorAll('.phrase-button');
       const sentence = phraseButtons[0].querySelector('.phrase-text');

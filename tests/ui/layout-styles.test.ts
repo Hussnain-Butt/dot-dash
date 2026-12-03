@@ -58,20 +58,25 @@ describe('layout styles', () => {
     })
   })
 
-  describe('code book marks nowrap', () => {
-    it('phrase-morse uses inline-flex with nowrap', () => {
-      const morseMatch = css.match(/\.phrase-morse\s*\{[^}]*display:\s*inline-flex[^}]*flex-wrap:\s*nowrap[^}]*white-space:\s*nowrap[^}]*\}/s)
+  describe('code book marks wrapping', () => {
+    it('phrase-morse container allows wrapping between letter groups', () => {
+      const morseMatch = css.match(/\.phrase-morse\s*\{[^}]*display:\s*inline-flex[^}]*flex-wrap:\s*wrap[^}]*\}/s)
       expect(morseMatch).not.toBeNull()
     })
 
-    it('phrase-morse has 4px gap between marks', () => {
+    it('morse-letter-group keeps marks of one letter on same line', () => {
+      const letterGroupMatch = css.match(/\.morse-letter-group\s*\{[^}]*display:\s*inline-flex[^}]*flex-wrap:\s*nowrap[^}]*\}/s)
+      expect(letterGroupMatch).not.toBeNull()
+    })
+
+    it('phrase-morse has 4px gap between letter groups', () => {
       const gapMatch = css.match(/\.phrase-morse\s*\{[^}]*gap:\s*4px[^}]*\}/s)
       expect(gapMatch).not.toBeNull()
     })
 
-    it('phrase-morse space is 14px between letters', () => {
-      const spaceMatch = css.match(/\.phrase-morse\s+\.morse-space\s*\{[^}]*width:\s*14px[^}]*\}/s)
-      expect(spaceMatch).not.toBeNull()
+    it('phrase-morse has row-gap for wrapped lines below 700px', () => {
+      const rowGapMatch = css.match(/\.phrase-morse\s*\{[^}]*row-gap:\s*4px[^}]*\}/s)
+      expect(rowGapMatch).not.toBeNull()
     })
   })
 

@@ -195,21 +195,33 @@ export function renderApp(
     const morseMarks = doc.createElement('div');
     morseMarks.className = 'phrase-morse';
     
-    // Render morse as dot/dash spans
-    phrase.morse.split('').forEach(char => {
-      if (char === '.') {
-        const dot = doc.createElement('span');
-        dot.className = 'morse-dot';
-        dot.setAttribute('aria-hidden', 'true');
-        morseMarks.appendChild(dot);
-      } else if (char === '-') {
-        const dash = doc.createElement('span');
-        dash.className = 'morse-dash';
-        dash.setAttribute('aria-hidden', 'true');
-        morseMarks.appendChild(dash);
-      } else if (char === ' ') {
+    // Split morse into letters (separated by spaces) and wrap each letter's marks
+    const letters = phrase.morse.split(' ');
+    letters.forEach((letter, index) => {
+      const letterGroup = doc.createElement('span');
+      letterGroup.className = 'morse-letter-group';
+      
+      letter.split('').forEach(char => {
+        if (char === '.') {
+          const dot = doc.createElement('span');
+          dot.className = 'morse-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          letterGroup.appendChild(dot);
+        } else if (char === '-') {
+          const dash = doc.createElement('span');
+          dash.className = 'morse-dash';
+          dash.setAttribute('aria-hidden', 'true');
+          letterGroup.appendChild(dash);
+        }
+      });
+      
+      morseMarks.appendChild(letterGroup);
+      
+      // Add space between letter groups (except after last)
+      if (index < letters.length - 1) {
         const space = doc.createElement('span');
         space.className = 'morse-space';
+        space.setAttribute('aria-hidden', 'true');
         morseMarks.appendChild(space);
       }
     });
